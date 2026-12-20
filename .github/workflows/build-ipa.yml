@@ -1,0 +1,76 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Run calculator logic tests
+        run: |
+          swiftc -O -o /tmp/calc-tests JaysonCalculator/CalculatorEngine.swift Tests/main.swift
+          /tmp/calc-tests
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild build \
+            -project JaysonCalculator.xcodeproj \
+            -scheme JaysonCalculator \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM=""
+
+      - name: Verify app bundle
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/JaysonCalculator.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          ls -la "$APP"
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/DerivedData/Build/Products/Release-iphoneos/JaysonCalculator.app" Payload/
+          zip -qr JaysonCalculator.ipa Payload
+          ls -lh JaysonCalculator.ipa
+          unzip -l JaysonCalculator.ipa | head -30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JaysonCalculator-unsigned-ipa
+          path: JaysonCalculator.ipa
+
+      - name: Publish IPA to GitHub Release (direct download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Jayson Calculator v1.0.0
+          files: JaysonCalculator.ipa
+          body: |
+            Unsigned IPA. Install with SideStore / AltStore using your own free Apple ID.
+            Free signatures expire after 7 days — refresh in SideStore/AltStore.
