@@ -50,6 +50,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
           ls -la "$APP"
+          test -f "$APP/Assets.car"
 
       - name: Package unsigned IPA
         run: |
@@ -68,8 +69,8 @@ jobs:
       - name: Publish IPA to GitHub Release (direct download)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Jayson Calculator v1.0.0
+          tag_name: v1.0.1
+          name: Jayson Calculator v1.0.1
           files: JaysonCalculator.ipa
           body: |
             Unsigned IPA. Install with SideStore / AltStore using your own free Apple ID.

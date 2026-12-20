@@ -1,1 +1,28 @@
-{"apps":[{"bundleIdentifier":"com.jaysonlarois.calculator","category":"utilities","developerName":"Jayson Larois","iconURL":"https://raw.githubusercontent.com/unknowjason20-cloud/jayson-calculator/main/JaysonCalculator/Assets.xcassets/AppIcon.appiconset/icon-1024.png","localizedDescription":"A clean iOS-style calculator. Sample build to prove the free GitHub Actions to sideload pipeline.","name":"Calculator","subtitle":"Sample native SwiftUI calculator","tintColor":"FF9500","versions":[{"buildVersion":"1","date":"2026-12-20T00:00:00Z","downloadURL":"https://github.com/unknowjason20-cloud/jayson-calculator/releases/download/v1.0.0/JaysonCalculator.ipa","localizedDescription":"First sample build.","minOSVersion":"16.0","version":"1.0.0"}]}],"description":"Unsigned IPAs signed on-device with your own free Apple ID via SideStore/AltStore.","identifier":"com.jaysonlarois.source","name":"Jayson Apps","subtitle":"Sample native iOS apps by Jayson"}
+{
+  "apps": [
+    {
+      "bundleIdentifier": "com.jaysonlarois.calculator",
+      "category": "utilities",
+      "developerName": "Jayson Larois",
+      "iconURL": "https://raw.githubusercontent.com/unknowjason20-cloud/jayson-calculator/main/JaysonCalculator/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "localizedDescription": "A clean iOS-style calculator. Sample build to prove the free GitHub Actions to sideload pipeline.",
+      "name": "Calculator",
+      "subtitle": "Sample native SwiftUI calculator",
+      "tintColor": "FF9500",
+      "versions": [
+        {
+          "buildVersion": "2",
+          "date": "2026-12-20T00:00:00Z",
+          "downloadURL": "https://github.com/unknowjason20-cloud/jayson-calculator/releases/download/v1.0.1/JaysonCalculator.ipa",
+          "localizedDescription": "First sample build.",
+          "minOSVersion": "16.0",
+          "version": "1.0.1"
+        }
+      ]
+    }
+  ],
+  "description": "Unsigned IPAs signed on-device with your own free Apple ID via SideStore/AltStore.",
+  "identifier": "com.jaysonlarois.source",
+  "name": "Jayson Apps",
+  "subtitle": "Sample native iOS apps by Jayson"
+}
