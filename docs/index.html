@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Jayson Calculator</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calculator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; background:#000; color:#fff;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+  body { display:flex; flex-direction:column; justify-content:flex-end;
+    padding: env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px);
+    max-width:480px; margin:0 auto; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  #expression { text-align:right; font-size:22px; font-weight:500; color:#8e8e93;
+    min-height:28px; padding:0 6px; white-space:nowrap; overflow:hidden; }
+  #display { text-align:right; font-size:76px; font-weight:300; line-height:1.1;
+    padding:0 6px 14px; white-space:nowrap; overflow:hidden; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  button { border:0; border-radius:999px; height:78px; font-size:32px; font-weight:500;
+    cursor:pointer; transition:filter .08s; }
+  button:active { filter:brightness(1.5); }
+  .fn { background:#a5a5a5; color:#000; }
+  .digit { background:#333; color:#fff; }
+  .op { background:#ff9f0a; color:#fff; }
+  .wide { grid-column:span 2; text-align:left; padding-left:30px; }
+  footer { text-align:center; color:rgba(142,142,147,.7); font-size:13px; padding-top:14px; }
+  #install-hint { display:none; text-align:center; color:#8e8e93; font-size:14px; padding:0 8px 12px; }
+</style>
+</head>
+<body>
+  <div id="install-hint">Install: tap Share &#x2B06;&#xFE0F; &rarr; <b>Add to Home Screen</b></div>
+  <div id="expression">&nbsp;</div>
+  <div id="display">0</div>
+  <div class="grid" id="keys"></div>
+  <footer>Jayson Calculator &middot; sample build</footer>
+<script src="calc.js"></script>
+<script>
+  var calc = new JaysonCalculator();
+  var rows = [
+    [['AC','fn'],['±','fn'],['%','fn'],['÷','op']],
+    [['7','digit'],['8','digit'],['9','digit'],['×','op']],
+    [['4','digit'],['5','digit'],['6','digit'],['−','op']],
+    [['1','digit'],['2','digit'],['3','digit'],['+','op']],
+    [['0','digit wide'],['.','digit'],['=','op']]
+  ];
+  var grid = document.getElementById('keys');
+  function render() {
+    document.getElementById('display').textContent = calc.prettyDisplay();
+    document.getElementById('expression').textContent = calc.expression || '\u00a0';
+    var d = document.getElementById('display');
+    d.style.fontSize = calc.prettyDisplay().length > 9 ? '48px' : '76px';
+  }
+  function press(label) {
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (/^[0-9]$/.test(label)) calc.inputDigit(label);
+    else if (label === '.') calc.inputDecimal();
+    else if (label === 'AC') calc.clearAll();
+    else if (label === '±') calc.toggleSign();
+    else if (label === '%') calc.percent();
+    else if (label === '=') calc.equals();
+    else calc.setOperation(label);
+    render();
+  }
+  rows.forEach(function (row) {
+    row.forEach(function (k) {
+      var b = document.createElement('button');
+      b.textContent = k[0]; b.className = k[1];
+      b.setAttribute('aria-label', k[0]);
+      b.addEventListener('click', function () { press(k[0]); });
+      grid.appendChild(b);
+    });
+  });
+  // Swipe left on the display = backspace, same as the native app.
+  var startX = null;
+  var disp = document.getElementById('display');
+  disp.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  disp.addEventListener('touchend', function (e) {
+    if (startX !== null && e.changedTouches[0].clientX - startX < -24) { calc.backspace(); render(); }
+    startX = null;
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    var map = { '*': '×', '/': '÷', '-': '−', 'Enter': '=', 'Escape': 'AC', 'Backspace': '⌫' };
+    var k = map[e.key] || e.key;
+    if (k === '⌫') { calc.backspace(); render(); }
+    else if (/^[0-9.+%]$/.test(k) || ['×','÷','−','=','AC'].indexOf(k) !== -1) press(k);
+  });
+  // Show the install hint only in Safari, not when already installed.
+  var standalone = window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+  if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) {
+    document.getElementById('install-hint').style.display = 'block';
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  render();
+</script>
+</body>
+</html>
