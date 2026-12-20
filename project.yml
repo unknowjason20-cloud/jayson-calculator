@@ -8,8 +8,9 @@ targets:
     type: application
     platform: iOS
     sources:
-      - JaysonCalculator
-    resources:
+      - path: JaysonCalculator
+        excludes:
+          - "Assets.xcassets/**"
       - JaysonCalculator/Assets.xcassets
     info:
       path: JaysonCalculator/Info.plist
